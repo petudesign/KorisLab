@@ -11,11 +11,11 @@ Prosentit ja AST/TO lasketaan yhteismääristä. ORtg ja DRtg = tehdyt tai pää
 
 ## On/off-julkaisu
 
-`python -m ingestion.publish_onoff` muodostaa `web/public/onoff-2025-26.json`-tiedoston paikallisista PBP-välimuisteista. Ottelu hyväksytään vain, kun molempien avausviisikot, vaihdot, täydet erät, keskeiset joukkuetilastot, jokaisen pelaajan peliaika (2 sekunnin toleranssi) ja saatavilla oleva +/- täsmäävät. Epäonnistunut ottelu jätetään kokonaan pois. Muut poikkeavat tai puuttuvat tilastokentät ovat null.
+`python -m ingestion.publish_onoff` muodostaa `data/published/onoff-2025-26.json`-tiedoston paikallisista PBP-välimuisteista. Ottelu hyväksytään vain, kun molempien avausviisikot, vaihdot, täydet erät, keskeiset joukkuetilastot, jokaisen pelaajan peliaika (2 sekunnin toleranssi) ja saatavilla oleva +/- täsmäävät. Epäonnistunut ottelu jätetään kokonaan pois. Muut poikkeavat tai puuttuvat tilastokentät ovat null.
 
 Nykyinen tarkistettu otos on 26/108 ottelua. Ottelut eivät ole satunnaisotos; lukuja ei pidä esittää koko kauden vaikutusarviona. UI näyttää sekä sarjan kattavuuden että valitun joukkueen ottelumäärän ja jaksojen minuutit.
 
-Tarkistukset: `python -m unittest tests.test_basketfi_onoff`, `pnpm --dir web run check:matchup` ja `pnpm --dir web run build`.
+Tarkistukset: `python -m unittest tests.test_basketfi_onoff`, `pnpm --dir prototypes/paper-home test` ja `pnpm --dir prototypes/paper-home run build`.
 
 ## Kauden 2024–25 tuonti
 
@@ -23,4 +23,4 @@ Tarkistukset: `python -m unittest tests.test_basketfi_onoff`, `pnpm --dir web ru
 
 ## Kelattavat ottelutarinat
 
-`python -m ingestion.publish_replays` julkaisee täydellisiin PBP-välimuisteihin perustuvat aikajanat hakemistoon `web/public/replays/`. Ennen julkaisua tapahtumaloki tarkistetaan neljännes- ja lopputuloksia vasten. Puuttuva tai ristiriitainen tapahtumaloki jätetään julkaisematta. Tarina näyttää pelikellon ja piste-eron; lähde ei sisällä pelaajien liikeratoja.
+`python -m ingestion.publish_replays` julkaisee täydellisiin PBP-välimuisteihin perustuvat aikajanat hakemistoon `prototypes/paper-home/public/data/matches/women/replays/` (Korisliigalle `men/replays/`). Ennen julkaisua tapahtumaloki tarkistetaan neljännes- ja lopputuloksia vasten. Puuttuva tai ristiriitainen tapahtumaloki jätetään julkaisematta. Tarina näyttää pelikellon ja piste-eron; lähde ei sisällä pelaajien liikeratoja.

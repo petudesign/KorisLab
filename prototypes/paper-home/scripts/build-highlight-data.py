@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[3]
 source = root / 'prototypes/paper-home/source'
 datasets = json.loads((source / 'seasons.json').read_text())
 # Historic women's box scores lack dates; use the existing application's schedule.
-dates = dict(re.findall(r'"(\d+)":\s*"([0-9T:+-]+)"', (root / 'web/src/schedule.ts').read_text()))
+dates = dict(re.findall(r'"(\d+)":\s*"([0-9T:+-]+)"', (root / 'prototypes/paper-home/src/lib/schedule.ts').read_text()))
 ratio = lambda numerator, denominator: 100 * numerator / denominator if denominator else None
 for league, seasons in datasets.items():
     for season_id, data in seasons.items():

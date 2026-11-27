@@ -1,10 +1,10 @@
 # KorisLab deployment and current-season data
 
-Production URL: https://korislab.vercel.app. The existing Vercel project is `petudesigns-projects/korislab`, linked to the GitHub main branch. Its Root Directory is `prototypes/paper-home`; the original `web` app remains a reference implementation.
+Production URL: https://korislab.vercel.app. The existing Vercel project is `petudesigns-projects/korislab`, linked to the GitHub main branch. Its Root Directory is `prototypes/paper-home`. The original `web` app was removed in November 2026; it remains in git history.
 
 The new app pins pnpm 11.25.0 and installs with a frozen lockfile. Node 24 builds both the static assets and `.vercel/output` renderer. No blanket SPA rewrite is needed: the generated renderer returns real HTTP 404 and scoped SEO HTML. The initial renderer has no visible skeleton or text-summary flash when JavaScript is enabled.
 
-`.github/workflows/update-season.yml` publishes verified source snapshots under `web/public`, then runs `python prototypes/paper-home/scripts/sync-data.py`. That copies the current-season aggregates, schedules, player shot/assist/profile files and verified match replay/shot files into the new app. Historical sources remain intact. The workflow builds the new UI and runs its tests before committing refreshed snapshots. A successful commit triggers the new Vercel production build.
+`.github/workflows/update-season.yml` publishes verified season indexes under `data/published` and writes per-match shot charts and replays straight into `public/data/matches/{women,men}/`. It then runs `python prototypes/paper-home/scripts/sync-data.py`, which copies the current-season aggregates and player shot/assist/profile files into the app and records the match files in the manifest. Historical sources remain intact. The workflow builds the new UI and runs its tests before committing refreshed snapshots. A successful commit triggers the new Vercel production build.
 
 The sync script makes no network requests; it uses already-published, validated ingestion output and preserves its actual update timestamp. It is idempotent. Source failures or frontend test failures prevent the data commit. Missing files retain the last available verified copy rather than inventing data.
 

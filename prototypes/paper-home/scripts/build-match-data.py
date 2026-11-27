@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[3]
 base=root/'prototypes/paper-home'
 datasets=json.loads((base/'source/seasons.json').read_text())
-dates=dict(re.findall(r'"(\d+)":\s*"([0-9T:+-]+)"',(root/'web/src/schedule.ts').read_text()))
+dates=dict(re.findall(r'"(\d+)":\s*"([0-9T:+-]+)"',(root/'prototypes/paper-home/src/lib/schedule.ts').read_text()))
 output=base/'public/data';output.mkdir(exist_ok=True)
 for league,seasons in datasets.items():
  for season,data in seasons.items():

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from normalization.basketfi_onoff import PLAYING_TIME_TOLERANCE_SECONDS, STATS, empty_state, reconstruct_game
-from ingestion.files import write_text_atomic
+from ingestion.files import PUBLISHED_DIR, write_text_atomic
 
 
 def publish(records, cache, *, season_id="2025-26", playing_time_tolerance_seconds=PLAYING_TIME_TOLERANCE_SECONDS):
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--records", type=Path, default=Path("data/normalized/season_verified.json"))
     parser.add_argument("--cache", type=Path, default=Path("data/cache/pbp"))
-    parser.add_argument("--out", type=Path, default=Path("web/public/onoff-2025-26.json"))
+    parser.add_argument("--out", type=Path, default=PUBLISHED_DIR / "onoff-2025-26.json")
     parser.add_argument("--season-id", default="2025-26")
     parser.add_argument("--playing-time-tolerance-seconds", type=float, default=PLAYING_TIME_TOLERANCE_SECONDS)
     args = parser.parse_args()

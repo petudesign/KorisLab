@@ -111,7 +111,7 @@ for(const league of ['women','men'])for(const season of ['2024-25','2025-26','20
 });
 for(const [league,season] of [['women','2025-26'],['men','2024-25'],['men','2025-26']])test(`${league} ${season}: on/off copy matches verified original`,()=>{
  const prefix=league==='men'?'korisliiga/':'';
- const original=JSON.parse(readFileSync(new URL(`../../../web/public/${prefix}onoff-${season}.json`,import.meta.url)));
+ const original=JSON.parse(readFileSync(new URL(`../../../data/published/${prefix}onoff-${season}.json`,import.meta.url)));
  const copy=JSON.parse(readFileSync(new URL(`../public/data/${league}-${season}-onoff.json`,import.meta.url)));
  assert.deepEqual(copy,original);parseOnOff(copy,season);
 });

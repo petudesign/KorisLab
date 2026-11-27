@@ -16,7 +16,7 @@ from ingestion.publish_quarters import publish_quarters
 from ingestion.publish_assists import publish_assists
 from ingestion.publish_replays import publish_replays
 from validation.checks import validate_statistics_snapshot
-from ingestion.files import write_text_atomic
+from ingestion.files import APP_MATCHES_DIR, PUBLISHED_DIR, write_text_atomic
 
 
 def build_snapshot(schedule, hydration, *, previous=None, competition_id="huki2627"):
@@ -224,7 +224,9 @@ def main():
     parser.add_argument("--season-id", default="2026-27")
     parser.add_argument("--category-id", default="1")
     parser.add_argument("--group-id", default="303031")
-    parser.add_argument("--out", type=Path, default=Path("web/public/season-2026-27.json"))
+    parser.add_argument("--out", type=Path, default=PUBLISHED_DIR / "season-2026-27.json")
+    parser.add_argument("--matches-dir", type=Path, default=APP_MATCHES_DIR / "women",
+                        help="App folder that receives this league's per-match shots/ and replays/")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/cache/statistics"))
     args = parser.parse_args()
     # If schedule retrieval fails, leave the published snapshot untouched.
@@ -242,16 +244,17 @@ def main():
     snapshot = build_snapshot(schedule, hydration, previous=previous, competition_id=args.competition_id)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     write_text_atomic(args.out, json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
-    shots_dir = args.out.parent / "shots"
+    shots_dir = args.matches_dir / "shots"
+    replays_dir = args.matches_dir / "replays"
     shots = publish_shots(snapshot["matches"], out_dir=shots_dir)
     player_shots = publish_player_shot_index(snapshot["matches"], season_id=args.season_id,
         out_dir=shots_dir, out=args.out.parent / f"player-shots-{args.season_id}.json")
     quarters = publish_quarters(snapshot["matches"], season_id=args.season_id,
-        out=args.out.parent / f"quarters-{args.season_id}.json", cache_dir=args.cache_dir.parent / "pbp")
+        out=args.out.parent / f"quarters-{args.season_id}.json", cache_dir=args.cache_dir.parent / "pbp", shots_dir=shots_dir)
     assists = publish_assists(snapshot["matches"], season_id=args.season_id,
         out=args.out.parent / f"assists-{args.season_id}.json", cache_dir=args.cache_dir.parent / "pbp")
     replays = publish_replays(snapshot["matches"], season_id=args.season_id,
-        out_dir=args.out.parent / "replays", cache_dir=args.cache_dir.parent / "pbp")
+        out_dir=replays_dir, cache_dir=args.cache_dir.parent / "pbp")
     try:
         coverage = verify_publication_coverage(
             schedule,
@@ -259,7 +262,7 @@ def main():
             season_id=args.season_id,
             quarters_path=args.out.parent / f"quarters-{args.season_id}.json",
             shots_dir=shots_dir,
-            replays_dir=args.out.parent / "replays",
+            replays_dir=replays_dir,
             shot_summary=shots,
         )
     except ValueError as exc:

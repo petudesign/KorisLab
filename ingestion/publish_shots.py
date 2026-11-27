@@ -7,7 +7,7 @@ from time import sleep, time
 
 from ingestion.basketfi_statistics import BasketFiStatisticsClient
 from normalization.basketfi_shots import normalize_shot_chart
-from ingestion.files import write_text_atomic
+from ingestion.files import APP_MATCHES_DIR, PUBLISHED_DIR, write_text_atomic
 
 
 def _has_coordinates(chart):
@@ -151,8 +151,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--season-file", type=Path, default=Path("data/normalized/season_verified.json"))
     parser.add_argument("--season-id", default="2025-26")
-    parser.add_argument("--out-dir", type=Path, default=Path("web/public/shots"))
-    parser.add_argument("--player-index-out", type=Path, default=Path("web/public/player-shots-2025-26.json"))
+    parser.add_argument("--out-dir", type=Path, default=APP_MATCHES_DIR / "women" / "shots")
+    parser.add_argument("--player-index-out", type=Path, default=PUBLISHED_DIR / "player-shots-2025-26.json")
     parser.add_argument("--match-id", help="Publish just one match from the season file")
     args = parser.parse_args()
     all_records = json.loads(args.season_file.read_text(encoding="utf-8"))["matches"]

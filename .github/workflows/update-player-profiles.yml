@@ -39,7 +39,7 @@ jobs:
           pnpm test
       - name: Commit the player details
         run: |
-          git add web/public/player-profiles-*.json web/public/team-ages-*.json web/public/korisliiga
+          git add data/published
           git add prototypes/paper-home/source prototypes/paper-home/public/data
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"

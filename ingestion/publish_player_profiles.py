@@ -32,7 +32,7 @@ SEASONS = (
     {
         "league_id": "naisten-korisliiga", "season_id": "2026-27",
         "competition_id": "huki2627", "category_id": "1",
-        "stats": ["web/public/season-2026-27.json"],
+        "stats": ["data/published/season-2026-27.json"],
         "asset_prefix": "",
     },
     {
@@ -50,7 +50,7 @@ SEASONS = (
     {
         "league_id": "korisliiga", "season_id": "2026-27",
         "competition_id": "huki2627", "category_id": "4",
-        "stats": ["web/public/korisliiga/season-2026-27.json"],
+        "stats": ["data/published/korisliiga/season-2026-27.json"],
         "asset_prefix": "korisliiga",
     },
 )
@@ -403,7 +403,7 @@ def main() -> None:
         coverage = result["coverage"]
         coverage["players_in_season"] = len(result["player_ids"])
         coverage["profiles_with_data"] = len(profiles)
-        output_dir = ROOT / "web" / "public" / config["asset_prefix"]
+        output_dir = ROOT / "data" / "published" / config["asset_prefix"]
         output_dir.mkdir(parents=True, exist_ok=True)
         output = {
             "schema_version": "0.1",

@@ -9,7 +9,7 @@ const manifest=read('../source/player-analysis.json');
 for(const [key,assets] of Object.entries(manifest))test(`${key}: player shot and assist assets preserve original source data`,()=>{
  const [league,start,end]=key.split('-'),season=`${start}-${end}`,prefix=league==='men'?'korisliiga/':'';
  for(const [kind,url] of Object.entries(assets)){
-  const source=read(`../../../web/public/${prefix}${kind==='shots'?'player-shots':'assists'}-${season}.json`),copy=read('../public'+url);
+  const source=read(`../../../data/published/${prefix}${kind==='shots'?'player-shots':'assists'}-${season}.json`),copy=read('../public'+url);
   assert.deepEqual(copy,source);
   if(kind==='shots'){
    const data=parsePlayerShotIndex(copy,season);

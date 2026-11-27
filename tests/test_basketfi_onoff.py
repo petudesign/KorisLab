@@ -169,7 +169,7 @@ class OnOffTests(unittest.TestCase):
     def test_published_real_sample_is_reproducible(self):
         root = Path(__file__).resolve().parents[1]
         records = json.loads((root / "data/normalized/season_verified.json").read_text(encoding="utf-8"))["matches"]
-        snapshot = json.loads((root / "web/public/onoff-2025-26.json").read_text(encoding="utf-8"))
+        snapshot = json.loads((root / "data/published/onoff-2025-26.json").read_text(encoding="utf-8"))
         cache = root / "data/cache/pbp"
         if not all(
             (cache / f"{record['game']['source_id']}.json").is_file()

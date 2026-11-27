@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const read=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url)));
 for(const [league,prefix] of [['women',''],['men','korisliiga/']])for(const season of ['2024-25','2025-26','2026-27'])test(`${league} ${season}: profile biographies match the original source`,()=>{
  const copied=read(`../public/data/profiles/${league}-${season}.json`);
- assert.deepEqual(copied,read(`../../../web/public/${prefix}player-profiles-${season}.json`));
+ assert.deepEqual(copied,read(`../../../data/published/${prefix}player-profiles-${season}.json`));
  assert.equal(copied.season_id,season);
  assert.equal(copied.league_id,league==='men'?'korisliiga':'naisten-korisliiga');
 });

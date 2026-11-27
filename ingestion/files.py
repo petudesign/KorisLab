@@ -14,3 +14,9 @@ def write_text_atomic(path: Path, text: str) -> None:
     temporary = path.with_name(path.name + ".tmp")
     temporary.write_text(text, encoding="utf-8")
     temporary.replace(path)
+
+
+# Verified season snapshots and per-season indexes, read by the app's sync step.
+PUBLISHED_DIR = Path("data/published")
+# Per-match shot charts and replays are written straight into the app, one folder per league.
+APP_MATCHES_DIR = Path("prototypes/paper-home/public/data/matches")

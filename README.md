@@ -17,7 +17,7 @@ KorisLab hakee Basket.fi:n julkiset ottelutiedot, tarkistaa ne virallisia pöyt�
 | `learning/forecasting/` | Ennustekokeet (Elo, piste-eromalli, simulaattorit) ja niiden lukitut tulokset |
 | `data/normalized/` | Tarkistetut kausiaineistot |
 | `data/history/` | Aiempien kausien pakatut hallinnat simulaattorin historiaksi |
-| `web/` | Alkuperäinen käyttöliittymä. Käytöstä poistuva; `web/public/` toimii vielä datan välivarastona. |
+| `data/published/` | Julkaisuputken tarkistetut kausikoosteet (kausi, syötöt, heitot, on/off, profiilit). `sync-data.py` lukee ne sivustolle. Ottelukohtaiset heittokartat ja aikajanat kirjoitetaan suoraan sivuston kansioon `public/data/matches/`. |
 | `docs/` | Menetelmä-, lähde- ja case-muistiinpanot |
 | `motion/` | Casen video- ja animaatiomateriaali |
 | `tests/` | Python-testit (standardikirjasto) |
@@ -42,7 +42,7 @@ python -m ingestion.publish_season
 ```
 
 ```bash
-python -m ingestion.publish_season --category-id 4 --group-id 303022 --out web/public/korisliiga/season-2026-27.json
+python -m ingestion.publish_season --category-id 4 --group-id 303022 --out data/published/korisliiga/season-2026-27.json --matches-dir prototypes/paper-home/public/data/matches/men
 ```
 
 ```bash

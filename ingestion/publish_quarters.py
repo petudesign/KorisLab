@@ -7,10 +7,11 @@ from time import sleep, time
 
 from ingestion.basketfi_statistics import BasketFiStatisticsClient
 from normalization.basketfi_pbp import METRICS, fixture_data, normalize_quarter_stats
-from ingestion.files import write_text_atomic
+from ingestion.files import APP_MATCHES_DIR, PUBLISHED_DIR, write_text_atomic
 
 
-def publish_quarters(records, *, season_id, out, cache_dir, client=None, delay_seconds=1, max_age_seconds=86400):
+def publish_quarters(records, *, season_id, out, cache_dir, shots_dir=None, client=None, delay_seconds=1, max_age_seconds=86400):
+    """``shots_dir`` holds the league's per-match shot charts; they supply a fixture ID the record lacks."""
     client = client or BasketFiStatisticsClient()
     cache_dir.mkdir(parents=True, exist_ok=True)
     teams = {}
@@ -43,8 +44,8 @@ def publish_quarters(records, *, season_id, out, cache_dir, client=None, delay_s
                 fixture_id = fixture.get("id") or fixture.get("fixtureId")
             else:
                 fixture_id = record["game"].get("upstream_fixture_id") or record.get("source", {}).get("upstream_fixture_id")
-                shot_file = out.parent / "shots" / f"{match_id}.json"
-                if not fixture_id and shot_file.exists():
+                shot_file = shots_dir / f"{match_id}.json" if shots_dir else None
+                if not fixture_id and shot_file and shot_file.exists():
                     shot = json.loads(shot_file.read_text(encoding="utf-8"))
                     if shot.get("match_id") == match_id:
                         fixture_id = shot.get("fixture_id")
@@ -98,11 +99,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--season-file", type=Path, default=Path("data/normalized/season_verified.json"))
     parser.add_argument("--season-id", default="2025-26")
-    parser.add_argument("--out", type=Path, default=Path("web/public/quarters-2025-26.json"))
+    parser.add_argument("--out", type=Path, default=PUBLISHED_DIR / "quarters-2025-26.json")
+    parser.add_argument("--shots-dir", type=Path, default=APP_MATCHES_DIR / "women" / "shots")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/cache/pbp"))
     args = parser.parse_args()
     records = json.loads(args.season_file.read_text(encoding="utf-8"))["matches"]
-    print(json.dumps(publish_quarters(records, season_id=args.season_id, out=args.out, cache_dir=args.cache_dir), ensure_ascii=True))
+    print(json.dumps(publish_quarters(records, season_id=args.season_id, out=args.out, cache_dir=args.cache_dir, shots_dir=args.shots_dir), ensure_ascii=True))
 
 
 if __name__ == "__main__":

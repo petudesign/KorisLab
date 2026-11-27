@@ -24,11 +24,11 @@ LEAGUES = {
     "men": {"slug": "korisliiga",
             "history": (("2024-25", Path("data/normalized/season_korisliiga_2024_2025.json"), 0.25),
                         ("2025-26", Path("data/normalized/season_korisliiga_2025_2026.json"), 0.5)),
-            "current": ("2026-27", Path("web/public/korisliiga/season-2026-27.json"), 1.0)},
+            "current": ("2026-27", Path("data/published/korisliiga/season-2026-27.json"), 1.0)},
     "women": {"slug": "naisten-korisliiga",
               "history": (("2024-25", Path("data/normalized/season_2024_2025.json"), 0.25),
                           ("2025-26", Path("data/normalized/season_verified.json"), 0.5)),
-              "current": ("2026-27", Path("web/public/season-2026-27.json"), 1.0)},
+              "current": ("2026-27", Path("data/published/season-2026-27.json"), 1.0)},
 }
 HISTORY_DIR = Path("data/history")
 SITE_DATA = Path("prototypes/paper-home/public/data")

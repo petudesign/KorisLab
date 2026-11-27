@@ -1,7 +1,8 @@
-"""Refresh the new UI from verified public snapshots before publishing data.
+"""Refresh the app from verified snapshots in data/published before publishing data.
 
-Run from the repository checkout after ingestion.publish_season. Historical
-snapshots and their source files remain unchanged; no network requests are made.
+Run from the repository checkout after ingestion.publish_season. Per-match shot
+charts and replays are already written into public/data/matches by the pipeline;
+this records them in the match manifest. No network requests are made.
 """
 import json
 import shutil
@@ -16,7 +17,9 @@ def read(path):
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    temporary.replace(path)
 
 
 def sync(prototype):
@@ -29,7 +32,7 @@ def sync(prototype):
     refreshed = []
     for league, datasets in seasons.items():
         for season, dataset in datasets.items():
-            if not dataset["sourceFile"].startswith("web/public/"):
+            if not dataset["sourceFile"].startswith("data/published/"):
                 continue
             source = project / dataset["sourceFile"]
             snapshot = read(source)
@@ -56,13 +59,9 @@ def sync(prototype):
             for match in snapshot["matches"]:
                 match_id = str(match["game"]["source_id"])
                 for kind in ["shots", "replays"]:
-                    original = public / kind / f"{match_id}.json"
-                    if not original.exists():
-                        continue
                     destination = f"/data/matches/{league}/{kind}/{match_id}.json"
-                    target = prototype / "public" / destination.lstrip("/")
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(original, target)
+                    if not (prototype / "public" / destination.lstrip("/")).exists():
+                        continue
                     match_manifest.setdefault(f"{league}-{match_id}", {}).update({kind: destination, "season": season})
             refreshed.append((league, season))
     write(seasons_path, seasons)

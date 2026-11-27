@@ -6,7 +6,7 @@ from pathlib import Path
 
 from normalization.basketfi_assists import normalize_assists
 from normalization.basketfi_pbp import fixture_data
-from ingestion.files import write_text_atomic
+from ingestion.files import PUBLISHED_DIR, write_text_atomic
 
 
 def publish_assists(records, *, season_id, out, cache_dir):
@@ -50,7 +50,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--season-file", type=Path, default=Path("data/normalized/season_verified.json"))
     parser.add_argument("--season-id", default="2025-26")
-    parser.add_argument("--out", type=Path, default=Path("web/public/assists-2025-26.json"))
+    parser.add_argument("--out", type=Path, default=PUBLISHED_DIR / "assists-2025-26.json")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/cache/pbp"))
     args = parser.parse_args()
     records = json.loads(args.season_file.read_text(encoding="utf-8"))["matches"]

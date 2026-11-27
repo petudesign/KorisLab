@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from normalization.basketfi_replay import normalize_replay
-from ingestion.files import write_text_atomic
+from ingestion.files import APP_MATCHES_DIR, write_text_atomic
 
 
 def publish_replays(records, *, season_id, cache_dir, out_dir):
@@ -31,7 +31,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--season-file", type=Path, default=Path("data/normalized/season_verified.json"))
     parser.add_argument("--season-id", default="2025-26")
-    parser.add_argument("--out-dir", type=Path, default=Path("web/public/replays"))
+    parser.add_argument("--out-dir", type=Path, default=APP_MATCHES_DIR / "women" / "replays")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/cache/pbp"))
     args = parser.parse_args()
     records = json.loads(args.season_file.read_text(encoding="utf-8"))["matches"]

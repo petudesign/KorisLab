@@ -5,8 +5,7 @@ __pycache__/
 venv/
 learning/vision/media/
 raw/
-web/node_modules/
-web/dist/
+*.tmp
 .env.local
 .env.*.local
 .pnpm-store/
