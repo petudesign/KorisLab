@@ -6,7 +6,7 @@ import {seasonTeams,teamSeasonSummary} from '../src/lib/teamProfiles.js';
 import {about,aboutSummaryHtml} from '../src/lib/aboutContent.js';
 import {articles,fiveGamesSeason,fiveGamesSummaryHtml} from '../src/lib/fiveGamesArticle.js';
 import {homeTitle,matchTitle,playerTitle,sectionTitle,teamTitle} from '../src/lib/pageTitles.js';
-import {escapeHtml as e,scopeKey,publicPath,DEFAULT_SEASON,SITE_ORIGIN,sitemap} from '../server/seo.mjs';
+import {escapeHtml as e,scopeKey,publicPath,DEFAULT_SEASON,SITE_ORIGIN,SECURITY_HEADERS,sitemap} from '../server/seo.mjs';
 // Who makes KorisLab: lets search engines and AI answers connect the site, its maker and the source code.
 const CREATOR={'@type':'Person','@id':'https://www.petu.design/#person',name:'Petteri Helttula',url:'https://www.petu.design/'};
 const ORGANIZATION={'@type':'Organization','@id':SITE_ORIGIN+'/#organization',name:'KorisLab',url:SITE_ORIGIN+'/',
@@ -65,5 +65,5 @@ const output=path.join(root,'.vercel/output');rmSync(output,{recursive:true,forc
 const func=path.join(output,'functions/render.func');mkdirSync(func,{recursive:true});cpSync(path.join(client,'index.html'),path.join(func,'template.html'));cpSync(path.join(client,'_seo/manifest.json'),path.join(func,'manifest.json'));
 cpSync(path.join(root,'server/vercel.mjs'),path.join(func,'serve.mjs'));cpSync(path.join(root,'server/seo.mjs'),path.join(func,'seo.mjs'));
 writeFileSync(path.join(func,'.vc-config.json'),JSON.stringify({runtime:'nodejs22.x',handler:'serve.mjs',launcherType:'Nodejs',maxDuration:10}));
-writeFileSync(path.join(output,'config.json'),JSON.stringify({version:3,routes:[{src:'/robots.txt',dest:'/render?__path=/robots.txt'},{src:'/sitemap.xml',dest:'/render?__path=/sitemap.xml'},{handle:'filesystem'},{src:'/(.*)',dest:'/render?__path=/$1'}]}));
+writeFileSync(path.join(output,'config.json'),JSON.stringify({version:3,routes:[{src:'/(.*)',headers:SECURITY_HEADERS,continue:true},{src:'/robots.txt',dest:'/render?__path=/robots.txt'},{src:'/sitemap.xml',dest:'/render?__path=/sitemap.xml'},{handle:'filesystem'},{src:'/(.*)',dest:'/render?__path=/$1'}]}));
 console.log(`SEO: ${Object.keys(manifest.pages).length} scoped pages; Sites + Vercel output prepared.`);

@@ -1,4 +1,6 @@
 export const SITE_ORIGIN='https://korislab.vercel.app';
+// Sent with every response on both hosts. Framing stays allowed so the site can be shown inside a portfolio page.
+export const SECURITY_HEADERS={'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=(), payment=()'};
 export const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const DEFAULT_SEASON='2026-27';
 export const scopeKey=(path,season=DEFAULT_SEASON,league='women')=>`${path}?season=${season}${league==='men'?'&league=korisliiga':''}`;
