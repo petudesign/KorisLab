@@ -8,6 +8,7 @@ import {LoadingSkeleton,StateCard} from './PageStates';
 import {createSimCourt,TEAM_COLORS} from './lib/simCourt';
 import {playerDisplayName} from './lib/playerName';
 import './sim-studio.css';
+import {fetchJson} from './lib/fetchJson';
 
 // Text comes in both languages from this component's own fi/en layer.
 function useTr(){const {language}=useI18n();return (fi,en)=>language==='en'?en:fi;}
@@ -198,7 +199,7 @@ function Method({league}){
 // Every pre-game forecast is archived and scored once the game is played; shown openly, misses included.
 function TrackRecord({league}){
  const tr=useTr(),[archive,setArchive]=useState(null);
- useEffect(()=>{let live=true;setArchive(null);fetch(`/data/sims/archive/${league}.json`).then(r=>r.ok?r.json():null).then(data=>{if(live)setArchive(data);}).catch(()=>{});return()=>{live=false;};},[league]);
+ useEffect(()=>{let live=true;setArchive(null);fetchJson(`/data/sims/archive/${league}.json`).then(data=>{if(live)setArchive(data);}).catch(()=>{});return()=>{live=false;};},[league]);
  const s=archive?.summary;
  if(!s)return null;
  const played=Object.values(archive.games).filter(g=>g.result).sort((a,b)=>b.match.date.localeCompare(a.match.date));
@@ -229,14 +230,14 @@ export function SimStudio(){
  const [index,setIndex]=useState(null),[matchId,setMatchId]=useState(()=>new URLSearchParams(location.search).get('match')),[pack,setPack]=useState(null),[error,setError]=useState(null);
  useEffect(()=>{
   let live=true;setIndex(null);setPack(null);setError(null);
-  fetch(`${base}index.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json();})
+  fetchJson(`${base}index.json`)
    .then(data=>{if(!live)return;setIndex(data);setMatchId(id=>data.games.some(g=>g.id===id)?id:data.games[0]?.id);}).catch(e=>live&&setError(e));
   return()=>{live=false;};
  },[base]);
  useEffect(()=>{
   if(!matchId||!index?.games.some(g=>g.id===matchId))return;
   let live=true;setPack(null);
-  fetch(`${base}${matchId}.json`).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(data=>{if(live)setPack(data);}).catch(e=>live&&setError(e));
+  fetchJson(`${base}${matchId}.json`).then(data=>{if(live)setPack(data);}).catch(e=>live&&setError(e));
   const url=new URL(location.href);url.searchParams.set('match',matchId);history.replaceState(history.state,'',url);
   return()=>{live=false;};
  },[matchId,index,base]);

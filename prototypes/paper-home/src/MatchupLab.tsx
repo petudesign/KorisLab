@@ -13,6 +13,7 @@ import {MatchupRadar} from "./MatchupRadar";
 import {PlayerRatingsCompare} from "./PlayerRatings";
 import {aggregateSeasonPlayers} from "./lib/playerStats";
 import { playerDisplayName } from "./lib/playerName";
+import { fetchJson } from "./lib/fetchJson";
 import GroupsOutlined from "@mui/icons-material/GroupsOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import ArrowOutwardOutlined from "@mui/icons-material/ArrowOutwardOutlined";
@@ -173,7 +174,7 @@ export function MatchupLab({ initialPlayerA, initialPlayerB }: { initialPlayerA?
     if (mode !== "onoff" || !supportsOnOff) return;
     const controller = new AbortController();
     setOnoffStatus("loading"); setOnoff(null);
-    void fetch(assetPath(`onoff-${seasonId}.json`), { signal: controller.signal }).then(async (response) => { if (!response.ok) throw new Error("On/off unavailable"); return parseOnOff(await response.json(), seasonId); }).then((data) => { if (!controller.signal.aborted) { setOnoff(data); setOnoffStatus("ready"); } }).catch(() => { if (!controller.signal.aborted) setOnoffStatus("error"); });
+    void fetchJson(assetPath(`onoff-${seasonId}.json`), { signal: controller.signal, message: "On/off unavailable" }).then((json) => parseOnOff(json, seasonId)).then((data) => { if (!controller.signal.aborted) { setOnoff(data); setOnoffStatus("ready"); } }).catch(() => { if (!controller.signal.aborted) setOnoffStatus("error"); });
     return () => controller.abort();
   }, [mode, seasonId, supportsOnOff, retry, assetPath]);
 

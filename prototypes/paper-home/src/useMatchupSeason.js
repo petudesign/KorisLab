@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useState} from 'react';
 import {useSeason,getSeason} from './SeasonContext';
 import {matchupRecords} from './lib/matchupRecords';
+import {fetchJson,cachedRequest} from './lib/fetchJson';
 const requests=new Map();
 export function useMatchupSeason(){
  const selected=useSeason();
@@ -8,7 +9,7 @@ export function useMatchupSeason(){
  const loadMatchesForSeason=useCallback((season,phase='regular')=>{
   if(season==='2026-27'&&phase==='playoffs')return Promise.resolve([]);
   const url=`/data/${selected.leagueId}-${season}-${phase==='playoffs'?'playoffs':'matches'}.json`;
-  if(!requests.has(url))requests.set(url,fetch(url).then(r=>{if(!r.ok)throw Error('Comparison data unavailable');return r.json();}).then(rows=>phase==='regular'?matchupRecords(rows):rows).catch(e=>{requests.delete(url);throw e;}));
+  cachedRequest(requests,url,()=>fetchJson(url,{message:'Comparison data unavailable'}).then(rows=>phase==='regular'?matchupRecords(rows):rows));
   return requests.get(url);
  },[selected.leagueId,attempt]);
  useEffect(()=>{

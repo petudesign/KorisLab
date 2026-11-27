@@ -8,6 +8,7 @@ import {TeamLogo} from './TeamLogo';
 import {clockAt,clockText,eventFlag,eventLine,eventPlace,flagAlign,gameColors,indexAt,leadChanges,periodLabel,statsAt,storyChapters,topPlayers,wpPercent,withShownNames} from './lib/gameStory';
 import stories from '../source/game-stories.json';
 import './game-story.css';
+import {fetchJson} from './lib/fetchJson';
 
 const storyIds=Object.fromEntries(Object.entries(stories).map(([scope,ids])=>[scope,new Set(ids)]));
 export const hasStory=(leagueId,seasonId,matchId)=>Boolean(storyIds[`${leagueId}-${seasonId}`]?.has(String(matchId)));
@@ -91,7 +92,7 @@ export function GameStory({leagueId,seasonId,matchId}){
  const {language}=useI18n(),lang=language==='fi'?'fi':'en',say=useCallback((fi,en)=>lang==='fi'?fi:en,[lang]);
  const [story,setStory]=useState(null),[failed,setFailed]=useState(false),[t,setT]=useState(0),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(8),[scrollToStory,setScrollToStory]=useState(false),last=useRef(0),root=useRef(null);
  useEffect(()=>{if(scrollToStory&&root.current){showFromTop(root.current);setScrollToStory(false);}},[scrollToStory,story]);
- useEffect(()=>{let live=true;fetch(`/data/stories/${leagueId}-${seasonId}-${matchId}.json`).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{if(live){setStory(withShownNames(d));const at=Number(new URLSearchParams(location.search).get('t'));if(at>0){setT(Math.min(at,d.duration));setPlaying(false);setScrollToStory(true);}}}).catch(()=>{if(live)setFailed(true);});return()=>{live=false;};},[leagueId,seasonId,matchId]);
+ useEffect(()=>{let live=true;fetchJson(`/data/stories/${leagueId}-${seasonId}-${matchId}.json`).then(d=>{if(live){setStory(withShownNames(d));const at=Number(new URLSearchParams(location.search).get('t'));if(at>0){setT(Math.min(at,d.duration));setPlaying(false);setScrollToStory(true);}}}).catch(()=>{if(live)setFailed(true);});return()=>{live=false;};},[leagueId,seasonId,matchId]);
  useEffect(()=>{
   if(!playing||!story)return;
   let frame;last.current=performance.now();

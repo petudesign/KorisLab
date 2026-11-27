@@ -13,8 +13,9 @@ import {TeamLogo} from './TeamLogo';
 import './search-page.css';
 import {resolveContextSearch} from './lib/contextSearch';
 import {ContextSearchAnswer} from './ContextSearchAnswer';
+import {fetchJson,cachedRequest} from './lib/fetchJson';
 const requests=new Map();
-function load(url){if(!requests.has(url))requests.set(url,fetch(url).then(r=>{if(!r.ok)throw Error('Search data');return r.json();}).catch(e=>{requests.delete(url);throw e;}));return requests.get(url);}
+function load(url){return cachedRequest(requests,url,()=>fetchJson(url,{message:'Search data'}));}
 export function SearchPage({query,onSearch,onRoute}){
  const {language}=useI18n(),{leagueId,seasonId,leagueName}=useSeason();
  const say=(fi,en)=>language==='fi'?fi:en;

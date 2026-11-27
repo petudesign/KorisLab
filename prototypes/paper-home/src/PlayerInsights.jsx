@@ -9,6 +9,7 @@ import {AGE_MIN_SHARE,seasonBests,shotBreakdown,teamAgeView} from './lib/gameBes
 import {matchupComparison} from './PlayerInsightsData';
 import './matches.css';
 import './player-insights.css';
+import {fetchJson} from './lib/fetchJson';
 
 const number=(value,digits=1)=>Number.isFinite(value)?value.toLocaleString(locale(),{minimumFractionDigits:digits,maximumFractionDigits:digits}):'—';
 const percent=value=>Number.isFinite(value)?`${Math.round(value*100)} %`:'—';
@@ -21,7 +22,7 @@ export function useSharedJson(url){
   let live=true;
   if(cache.has(url)){setState({data:cache.get(url)});return;}
   setState({});
-  fetch(url).then(response=>{if(!response.ok)throw Error();return response.json();}).then(data=>{cache.set(url,data);if(live)setState({data});}).catch(()=>{if(live)setState({failed:true});});
+  fetchJson(url).then(data=>{cache.set(url,data);if(live)setState({data});}).catch(()=>{if(live)setState({failed:true});});
   return()=>{live=false;};
  },[url]);
  return state;
