@@ -11,6 +11,7 @@ import unicodedata
 from typing import Any
 
 from ingestion.basketfi import BasketFiClient
+from ingestion.files import write_text_atomic
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -414,14 +415,14 @@ def main() -> None:
             "players": profiles,
         }
         destination = output_dir / f"player-profiles-{config['season_id']}.json"
-        destination.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output_dir / f"team-ages-{config['season_id']}.json").write_text(json.dumps({
+        write_text_atomic(destination, json.dumps(output, ensure_ascii=False, indent=2) + "\n")
+        write_text_atomic(output_dir / f"team-ages-{config['season_id']}.json", json.dumps({
             "schema_version": "0.1",
             "league_id": config["league_id"],
             "season_id": config["season_id"],
             "updated_at": output["updated_at"],
             "teams": ages,
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        }, ensure_ascii=False, indent=2) + "\n")
         print(f"{config['league_id']} {config['season_id']}: {len(profiles)} profiles; "
               f"matched {coverage['matched_appearances']}/{coverage['total_appearances']} appearances "
               f"({coverage['matched_player_rate']:.0%}); wrote {destination.relative_to(ROOT)}", flush=True)

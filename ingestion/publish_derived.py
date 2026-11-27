@@ -7,6 +7,7 @@ from ingestion.publish_quarters import publish_quarters
 from ingestion.publish_assists import publish_assists
 from ingestion.publish_replays import publish_replays
 from ingestion.publish_onoff import publish as publish_onoff
+from ingestion.files import write_text_atomic
 
 
 def main():
@@ -25,7 +26,7 @@ def main():
     print(json.dumps({"stage": "assists", **publish_assists(records, season_id=args.season_id, out=args.out_dir / f"assists-{args.season_id}.json", cache_dir=args.cache_dir)}), flush=True)
     print(json.dumps({"stage": "replays", **publish_replays(records, season_id=args.season_id.removesuffix("-playoffs"), out_dir=args.out_dir / "replays", cache_dir=args.cache_dir)}), flush=True)
     onoff = publish_onoff(records, args.cache_dir, season_id=args.season_id)
-    (args.out_dir / f"onoff-{args.season_id}.json").write_text(json.dumps(onoff, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_text_atomic(args.out_dir / f"onoff-{args.season_id}.json", json.dumps(onoff, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({"stage": "onoff", "verified": onoff["verified_games"], "expected": onoff["expected_games"]}), flush=True)
 
 

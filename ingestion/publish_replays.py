@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from normalization.basketfi_replay import normalize_replay
+from ingestion.files import write_text_atomic
 
 
 def publish_replays(records, *, season_id, cache_dir, out_dir):
@@ -21,9 +22,7 @@ def publish_replays(records, *, season_id, cache_dir, out_dir):
             failures.append({"match_id": match_id, "error": str(error)})
             continue
         target = out_dir / f"{match_id}.json"
-        temporary = target.with_suffix(".tmp")
-        temporary.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-        temporary.replace(target)
+        write_text_atomic(target, json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
         published.append(match_id)
     return {"published": len(published), "failures": failures}
 

@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from normalization.basketfi_onoff import PLAYING_TIME_TOLERANCE_SECONDS, STATS, empty_state, reconstruct_game
+from ingestion.files import write_text_atomic
 
 
 def publish(records, cache, *, season_id="2025-26", playing_time_tolerance_seconds=PLAYING_TIME_TOLERANCE_SECONDS):
@@ -61,5 +62,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = publish(json.loads(args.records.read_text(encoding="utf-8"))["matches"], args.cache,
         season_id=args.season_id, playing_time_tolerance_seconds=args.playing_time_tolerance_seconds)
-    args.out.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_text_atomic(args.out, json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({"verified": result["verified_games"], "expected": result["expected_games"], "excluded": result["excluded"]}, ensure_ascii=False))

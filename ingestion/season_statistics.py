@@ -8,6 +8,7 @@ import hashlib
 from pathlib import Path
 from typing import Any, Callable
 from validation.checks import validate_statistics_snapshot
+from ingestion.files import write_text_atomic
 
 
 PlayedMatchFetcher = Callable[[str], dict[str, Any]]
@@ -61,9 +62,7 @@ def hydrate_season_statistics(
                     raise ValueError("box-score validation failed: " + str(validation["checks"]))
                 if path:
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    temporary = path.with_suffix(".tmp")
-                    temporary.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
-                    temporary.replace(path)
+                    write_text_atomic(path, json.dumps(snapshot, ensure_ascii=False))
             snapshots.append(snapshot)
         except Exception as exc:  # one source failure must not discard a whole season
             failures.append({"source_match_id": match_id, "error": f"{type(exc).__name__}: {exc}"})

@@ -7,6 +7,7 @@ from time import sleep, time
 
 from ingestion.basketfi_statistics import BasketFiStatisticsClient
 from normalization.basketfi_shots import normalize_shot_chart
+from ingestion.files import write_text_atomic
 
 
 def _has_coordinates(chart):
@@ -68,9 +69,7 @@ def publish_shots(records, *, out_dir, client=None, max_age_seconds=86400, delay
                 raise ValueError("Source returned an empty chart; retaining previous data")
             if previous and all(previous.get(key) == value for key, value in snapshot.items() if key != "updated_at"):
                 snapshot["updated_at"] = previous["updated_at"]
-            temporary = target.with_suffix(".tmp")
-            temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-            temporary.replace(target)
+            write_text_atomic(target, json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
             summary["published"] += 1
         except Exception as exc:
             error = str(exc)
@@ -143,9 +142,7 @@ def publish_player_shot_index(records, *, season_id, out_dir, out):
     if previous and all(previous.get(key) == value for key, value in snapshot.items() if key != "updated_at"):
         snapshot["updated_at"] = previous["updated_at"]
     out.parent.mkdir(parents=True, exist_ok=True)
-    temporary = out.with_suffix(".tmp")
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    temporary.replace(out)
+    write_text_atomic(out, json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
     return {"out": str(out), "games_with_data": games_with_data, "expected_games": len(records),
             "players": len(players), "failures": failures}
 

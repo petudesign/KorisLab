@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from normalization.basketfi_possessions import lineup_totals, possessions_for_game
+from ingestion.files import write_text_atomic
 
 
 def publish(records, cache, *, season_id, require_lineups=True):
@@ -37,7 +38,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = publish(json.loads(args.records.read_text(encoding="utf-8"))["matches"], args.cache, season_id=args.season_id,
                      require_lineups=not args.allow_missing_lineups)
-    args.out.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    write_text_atomic(args.out, json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     possessions = sum(len(g["possessions"]) for g in result["games"])
     print(json.dumps({"verified": result["verified_games"], "with_lineups": result["games_with_lineups"],
                       "expected": result["expected_games"],

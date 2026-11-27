@@ -13,6 +13,7 @@ from pathlib import Path
 import subprocess
 from statistics import mean
 from zoneinfo import ZoneInfo
+from ingestion.files import write_text_atomic
 
 HELSINKI = ZoneInfo("Europe/Helsinki")
 ARCHIVE_DIR = Path("prototypes/paper-home/public/data/sims/archive")
@@ -107,7 +108,7 @@ def write_archive(league, archive):
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     payload = {"league": league, "summary": summarize(archive),
                "games": dict(sorted(archive.items(), key=lambda item: (item[1]["match"]["date"], item[0])))}
-    (ARCHIVE_DIR / f"{league}.json").write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write_text_atomic(ARCHIVE_DIR / f"{league}.json", json.dumps(payload, ensure_ascii=False, indent=1) + "\n")
 
 
 def backfill_from_git(league):

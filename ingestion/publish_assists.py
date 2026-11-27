@@ -6,6 +6,7 @@ from pathlib import Path
 
 from normalization.basketfi_assists import normalize_assists
 from normalization.basketfi_pbp import fixture_data
+from ingestion.files import write_text_atomic
 
 
 def publish_assists(records, *, season_id, out, cache_dir):
@@ -41,9 +42,7 @@ def publish_assists(records, *, season_id, out, cache_dir):
     if previous and all(previous.get(key) == value for key, value in snapshot.items() if key != "updated_at"):
         snapshot["updated_at"] = previous["updated_at"]
     out.parent.mkdir(parents=True, exist_ok=True)
-    temporary = out.with_suffix(".tmp")
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    temporary.replace(out)
+    write_text_atomic(out, json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
     return {"verified_games": len(verified), "expected_games": len(records), "failures": failures}
 
 

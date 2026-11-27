@@ -16,6 +16,7 @@ from ingestion.publish_quarters import publish_quarters
 from ingestion.publish_assists import publish_assists
 from ingestion.publish_replays import publish_replays
 from validation.checks import validate_statistics_snapshot
+from ingestion.files import write_text_atomic
 
 
 def build_snapshot(schedule, hydration, *, previous=None, competition_id="huki2627"):
@@ -240,9 +241,7 @@ def main():
         delay_seconds=1, cache_dir=args.cache_dir, cache_max_age_seconds=24 * 60 * 60)
     snapshot = build_snapshot(schedule, hydration, previous=previous, competition_id=args.competition_id)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    temporary = args.out.with_suffix(".tmp")
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(args.out)
+    write_text_atomic(args.out, json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
     shots_dir = args.out.parent / "shots"
     shots = publish_shots(snapshot["matches"], out_dir=shots_dir)
     player_shots = publish_player_shot_index(snapshot["matches"], season_id=args.season_id,

@@ -13,6 +13,7 @@ from pathlib import Path
 from simulation.history import join_season
 from simulation.refresh import LEAGUES, matches, possessions, site_dates
 from simulation.win_probability import FOLDER, REGULATION, expected_inputs, game_states, home_win_probability, load
+from ingestion.files import write_text_atomic
 
 OUT = Path("prototypes/paper-home/public/data/stories")
 MANIFEST = Path("prototypes/paper-home/source/game-stories.json")
@@ -189,11 +190,11 @@ def write_stories(league, season, games):
     for game in games:
         story = build_story(game, gaps[game["match_id"]], league, season, params)
         path = OUT / f"{league}-{season}-{game['match_id']}.json"
-        path.write_text(json.dumps(story, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        write_text_atomic(path, json.dumps(story, ensure_ascii=False, separators=(",", ":")) + "\n")
         ids.append(game["match_id"])
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     manifest[f"{league}-{season}"] = sorted(ids)
-    MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), separators=(",", ":")) + "\n", encoding="utf-8")
+    write_text_atomic(MANIFEST, json.dumps(dict(sorted(manifest.items())), separators=(",", ":")) + "\n")
     return len(ids)
 
 
@@ -238,5 +239,5 @@ if __name__ == "__main__":
         story = build_story(game, expected_inputs(games)[args.match], args.league, args.season, locked_params(args.league))
         path = OUT / f"{args.league}-{args.season}-{args.match}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(story, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        write_text_atomic(path, json.dumps(story, ensure_ascii=False, separators=(",", ":")) + "\n")
         print(json.dumps({k: v for k, v in story.items() if k != "events"}, ensure_ascii=False, indent=1))

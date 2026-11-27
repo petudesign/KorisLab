@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 
 from ingestion.basketfi import BasketFiClient
+from ingestion.http_json import get_json_object
 from normalization.basketfi_statistics import normalize_fixture_statistics
 from normalization.playing_time import legacy_minute_teams, recover_legacy_minutes, quarantine_legacy_minutes
 
@@ -39,19 +37,13 @@ class BasketFiStatisticsClient:
     def get_fixture(self, fixture_id: str, *, sub: str = "statistics") -> dict[str, Any]:
         query = urlencode({"fixtureId": fixture_id, "sub": sub})
         url = f"{self.embed_base_url.rstrip('/')}/{self.website_id}/fixture_detail?{query}"
-        request = Request(url, headers=self.headers, method="GET")
-        try:
-            with urlopen(request, timeout=self.timeout_seconds) as response:
-                raw = response.read()
-        except (HTTPError, URLError, TimeoutError) as exc:
-            raise BasketFiStatisticsError(f"Sportradar fixture request failed: {exc}") from exc
-        try:
-            payload = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise BasketFiStatisticsError("Sportradar fixture returned non-JSON data") from exc
-        if not isinstance(payload, dict):
-            raise BasketFiStatisticsError("Sportradar fixture returned an unexpected payload")
-        return payload
+        return get_json_object(
+            url,
+            headers=self.headers,
+            timeout=self.timeout_seconds,
+            error=BasketFiStatisticsError,
+            label="Sportradar fixture",
+        )
 
     def get_match_statistics(self, match_id: str) -> dict[str, Any]:
         """Resolve Torneo's ``match_external_id`` and fetch its full public box score."""

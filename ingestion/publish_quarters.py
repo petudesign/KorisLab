@@ -7,6 +7,7 @@ from time import sleep, time
 
 from ingestion.basketfi_statistics import BasketFiStatisticsClient
 from normalization.basketfi_pbp import METRICS, fixture_data, normalize_quarter_stats
+from ingestion.files import write_text_atomic
 
 
 def publish_quarters(records, *, season_id, out, cache_dir, client=None, delay_seconds=1, max_age_seconds=86400):
@@ -54,9 +55,7 @@ def publish_quarters(records, *, season_id, out, cache_dir, client=None, delay_s
                 payload = client.get_fixture(str(fixture_id), sub="pbp")
             normalized = normalize_quarter_stats(payload, record, fixture_id=fixture_id)
             if not cached:
-                temporary = target.with_suffix(".tmp")
-                temporary.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-                temporary.replace(target)
+                write_text_atomic(target, json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
         except Exception as exc:
             failures.append({"match_id": match_id, "error": str(exc)})
             if not previous:
@@ -91,9 +90,7 @@ def publish_quarters(records, *, season_id, out, cache_dir, client=None, delay_s
         if all(previous_summary.get(key) == value for key, value in snapshot.items() if key != "updated_at"):
             snapshot["updated_at"] = previous_summary["updated_at"]
     out.parent.mkdir(parents=True, exist_ok=True)
-    temporary = out.with_suffix(".tmp")
-    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    temporary.replace(out)
+    write_text_atomic(out, json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")) + "\n")
     return {"out": str(out), "verified_games": verified_games, "failures": failures}
 
 

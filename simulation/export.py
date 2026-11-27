@@ -9,6 +9,7 @@ from statistics import mean, median
 
 from simulation.court import ZONES
 from simulation.player_sim import PRIORS, GameSimulator
+from ingestion.files import write_text_atomic
 
 VERSION = "player-sim-v1"
 
@@ -129,12 +130,12 @@ def publish_packs(model, schedule, out_dir, *, today, games=16, horizon_days=14,
         simulator = GameSimulator(model, ids[match["home"]["name"]], ids[match["away"]["name"]])
         result = pack(model, simulator, match, simulations, cutoff)
         name = f"{match['source_match_id']}.json"
-        (out_dir / name).write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        write_text_atomic(out_dir / name, json.dumps(result, ensure_ascii=False, separators=(",", ":")))
         written.add(name)
         index.append({**result["match"], "home_win_probability": result["summary"]["home_win_probability"]})
     for stale in out_dir.glob("*.json"):
         if stale.name not in written:
             stale.unlink()
-    (out_dir / "index.json").write_text(json.dumps({"model": VERSION, "data_cutoff": cutoff, "games": index},
-                                                   ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write_text_atomic(out_dir / "index.json", json.dumps({"model": VERSION, "data_cutoff": cutoff, "games": index},
+                                                          ensure_ascii=False, indent=1) + "\n")
     return index

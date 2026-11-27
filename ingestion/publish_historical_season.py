@@ -8,6 +8,7 @@ from ingestion.basketfi import BasketFiClient
 from ingestion.basketfi_statistics import BasketFiStatisticsClient
 from ingestion.season import extract_season_matches
 from ingestion.season_statistics import hydrate_season_statistics
+from ingestion.files import write_text_atomic
 
 
 def publish_phase(schedule, *, competition_id, category_id, group_ids, out, cache, delay=1):
@@ -26,9 +27,7 @@ def publish_phase(schedule, *, competition_id, category_id, group_ids, out, cach
         "summary": {**hydration["summary"], "valid_games": len(hydration["snapshots"]), "invalid_games": 0},
         "aggregate": aggregate_season(hydration["snapshots"], season_id=competition_id)}
     out.parent.mkdir(parents=True, exist_ok=True)
-    temporary = out.with_suffix(".tmp")
-    temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(out)
+    write_text_atomic(out, json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     export_summary(out)
     return {"out": str(out), "games": len(result["matches"]), "expected": len(rows), "failures": result["failures"]}
 

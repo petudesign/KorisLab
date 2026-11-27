@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from typing import Any
-from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+
+from ingestion.http_json import get_json_object
 
 
 DEFAULT_BASE_URL = "https://koripallo-api.torneopal.net/taso/rest"
@@ -35,18 +34,9 @@ class BasketFiClient:
         url = f"{self.base_url.rstrip('/')}/{method}"
         if query:
             url = f"{url}?{query}"
-        request = Request(url, headers=self.headers, method="GET")
-        try:
-            with urlopen(request, timeout=self.timeout_seconds) as response:
-                raw = response.read()
-        except (HTTPError, URLError, TimeoutError) as exc:
-            raise BasketFiError(f"Basket.fi request failed for {method}: {exc}") from exc
-        try:
-            payload = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise BasketFiError(f"Basket.fi returned non-JSON data for {method}") from exc
-        if not isinstance(payload, dict):
-            raise BasketFiError(f"Basket.fi returned an unexpected payload for {method}")
+        payload = get_json_object(
+            url, headers=self.headers, timeout=self.timeout_seconds, error=BasketFiError, label=f"Basket.fi {method}"
+        )
         call = payload.get("call")
         if isinstance(call, dict) and call.get("status") not in (None, "ok"):
             raise BasketFiError(f"Basket.fi rejected {method}: {call.get('status')}")
